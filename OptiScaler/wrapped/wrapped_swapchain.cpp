@@ -530,6 +530,11 @@ static HRESULT LocalPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT 
     // Returns before the native path advances the NR epoch.
     if (IdentifyGpu::getPrimaryGpu().dxgiIsDxvk)
     {
+        // vkd3d presents are DXGI-backed, so the Vulkan overlay does not draw them.
+        // This return is before the native DX overlay call, which is what opens the menu.
+        if (willPresent)
+            MenuOverlayDx::Present(pSwapChain, SyncInterval, Flags, pPresentParameters, pDevice, hWnd, isUWP);
+
         if (pPresentParameters == nullptr)
             presentResult = pSwapChain->Present(SyncInterval, Flags);
         else
