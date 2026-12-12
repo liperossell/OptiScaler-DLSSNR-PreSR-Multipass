@@ -935,6 +935,8 @@ class NVNGXProxy
                 list->pointers.push_back(path.c_str());
         }
 
+        state.NVNGX_FeatureInfo_Paths = list->paths;
+
         for (size_t i = 0; i < list->paths.size(); ++i)
             LOG_DEBUG("Feature Path [{}]: {}", i, wstring_to_string(list->paths[i]));
 

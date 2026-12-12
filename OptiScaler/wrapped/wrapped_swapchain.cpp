@@ -528,7 +528,7 @@ static HRESULT LocalPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT 
 
     // DXVK check, it's here because of upscaler time calculations.
     // Returns before the native path advances the NR epoch.
-    if (IdentifyGpu::getPrimaryGpu().usesDxvk)
+    if (IdentifyGpu::getPrimaryGpu().dxgiIsDxvk)
     {
         if (pPresentParameters == nullptr)
             presentResult = pSwapChain->Present(SyncInterval, Flags);
@@ -541,8 +541,7 @@ static HRESULT LocalPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT 
             // Count a completed Present; retain the deferred NR evaluation guard.
             if (willPresent)
             {
-                _frameCounter++;
-                State::Instance().frameCount = _frameCounter;
+                State::Instance().frameCount++;
             }
 
             LOG_TRACE("3 {}", (UINT) presentResult);

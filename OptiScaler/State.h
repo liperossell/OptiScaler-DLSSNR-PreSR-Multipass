@@ -12,6 +12,7 @@
 #include <chrono>
 #include <set>
 #include <deque>
+#include <vector>
 #include <mutex>
 #include <atomic>
 #include <shared_mutex>
@@ -269,6 +270,8 @@ class State
     NVSDK_NGX_LoggingInfo NVNGX_Logger { nullptr, NVSDK_NGX_LOGGING_LEVEL_OFF, false };
     NVSDK_NGX_EngineType NVNGX_Engine = NVSDK_NGX_ENGINE_TYPE_CUSTOM;
     std::string NVNGX_EngineVersion;
+    // Directories NGX was told to search, kept so DLSS NR can open nvngx_dlssnr.dll from the same places.
+    std::vector<std::wstring> NVNGX_FeatureInfo_Paths;
     std::optional<std::wstring> NVNGX_DLSS_Path;
     std::optional<std::wstring> NVNGX_DLSSD_Path;
     std::optional<std::wstring> NVNGX_DLSSG_Path;

@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Config.h"
+#include "OptiTypes.h"
+
+#include <vector>
 
 #include <plugins/PluginApi.h>
 #include <proxies/KernelBase_Proxy.h>

@@ -10365,41 +10365,7 @@ void MenuCommon::RenderKeybindSettings(RenderMenuContext& ctx)
     }
 }
 
-static void RenderNrMenuColumns(RenderMenuContext& ctx)
-{
-    if (ImGui::BeginTable("main", 2, ImGuiTableFlags_SizingStretchSame))
-    {
-        ImGui::TableNextColumn();
-
-        // Left column: active upscaler state, frame generation, FSR common, latency and fakenvapi controls.
-        RenderActiveUpscalerSettings(ctx);
-        RenderFrameGenerationSelection(ctx);
-        RenderFrameGenerationRuntimeSettings(ctx);
-        RenderFsrCommonSettings(ctx);
-        RenderFramerateSettings(ctx);
-        RenderLowLatencySettings(ctx);
-
-        ImGui::TableNextColumn();
-
-        // Right column: image quality, initialization, advanced options, appearance, overlay and input settings.
-        RenderActiveImageSettings(ctx);
-        DlssNr::RenderMenu(ctx.config, ctx.menuResScale);
-        RenderMagnifierSettings(ctx);
-        RenderQuirksSettings(ctx);
-        RenderAdvancedSettings(ctx);
-        RenderLoggingSettings(ctx);
-        RenderProfilesSettings(ctx);
-        RenderThemeSettings(ctx);
-        RenderFpsOverlaySettings(ctx);
-        RenderUpscalerInputsSettings(ctx);
-        RenderApiAndTextureSettings(ctx);
-        RenderKeybindSettings(ctx);
-
-        ImGui::EndTable();
-    }
-}
-
-static void RenderNrMenuGraphs(RenderMenuContext& ctx)
+static void RenderNrMenuGraphs(MenuCommon::RenderMenuContext& ctx)
 {
     auto& state = ctx.state;
     auto& currentFeature = ctx.currentFeature;
@@ -10922,8 +10888,7 @@ const MenuCommon::MenuBox* MenuCommon::GetMenuBoxes(size_t& count)
         { "dlss_nr", "Upscaling", "Neural Rendering",
           [](RenderMenuContext& c)
           {
-              // The pre-tab NR layout stays in this file; the card shows the NR controls.
-              (void) &RenderNrMenuColumns;
+              // The card shows the NR controls. The graph helper stays available for the old layout.
               (void) &RenderNrMenuGraphs;
               RenderCard(c, [](RenderMenuContext& inner) { DlssNr::RenderMenu(inner.config, inner.menuResScale); });
           } },

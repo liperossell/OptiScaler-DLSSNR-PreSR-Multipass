@@ -5,6 +5,7 @@
 #include <framegen/dlssg/MfgUnlock.h>
 #endif
 #include <dlssnr/DlssNr_StreamlinePicture.h>
+#include <menu/menu_overlay_base.h>
 
 #include <Util.h>
 #include <Config.h>
@@ -2013,7 +2014,7 @@ void* StreamlineHooks::hkdlssg_slGetPluginFunction(PFN_slGetPluginFunction origi
 void* StreamlineHooks::hklocal_dlssg_slGetPluginFunction(PFN_slGetPluginFunction original, const char* functionName,
                                                          void* caller)
 {
-    if (auto* hook = DlssNr::StreamlinePicture::Wrap(functionName, o_local_dlssg_slGetPluginFunction, true))
+    if (auto* hook = DlssNr::StreamlinePicture::Wrap(functionName, original, true))
         return hook;
     // LOG_DEBUG("{}", functionName);
 

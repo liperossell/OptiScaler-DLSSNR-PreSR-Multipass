@@ -207,6 +207,7 @@ static void CreateVulkanObjects(VkDevice device, VkPhysicalDevice pd, VkInstance
     vkGetDeviceQueue(device, queueFamily, 0, &queue);
 
     // Create the render pool
+    VkResult result = VK_SUCCESS;
     VkDescriptorPool pool = VK_NULL_HANDLE;
     {
         VkDescriptorPoolSize sampler_pool_size = {};

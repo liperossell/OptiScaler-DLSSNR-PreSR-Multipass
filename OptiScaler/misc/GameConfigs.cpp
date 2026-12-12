@@ -65,7 +65,7 @@ GAME_SETTING(ColorResourceBarrier);
 GAME_SETTING(CreateHeaps);
 GAME_SETTING(DisableOTA);
 GAME_SETTING(DisableReactiveMask);
-GAME_SETTING(DontUseNTShared);
+const Setting<&Config::DontUseNTShared> SettingDontUseNTShared { "DontUseNTShared" };
 GAME_SETTING(DxgiSpoofing);
 GAME_SETTING(EnableFfxInputs);
 GAME_SETTING(EnableFsr2Inputs);
@@ -87,10 +87,10 @@ GAME_SETTING(OverrideVsync);
 GAME_SETTING(RestoreComputeSignature);
 GAME_SETTING(RRAllowRegularUpscalers);
 GAME_SETTING(SkipFirstFrames);
-GAME_SETTING(SpoofRegistry);
+const Setting<&Config::SpoofRegistry> SettingSpoofRegistry { "SpoofRegistry" };
 GAME_SETTING(UseFakenvapi);
-GAME_SETTING(UseFsr2Dx11Inputs);
-GAME_SETTING(UseFsr2VulkanInputs);
+const Setting<&Config::UseFsr2Dx11Inputs> SettingUseFsr2Dx11Inputs { "UseFsr2Dx11Inputs" };
+const Setting<&Config::UseFsr2VulkanInputs> SettingUseFsr2VulkanInputs { "UseFsr2VulkanInputs" };
 GAME_SETTING(UseNtdllHooks);
 GAME_SETTING(VulkanExtensionSpoofing);
 GAME_SETTING(VulkanSpoofing);
@@ -257,7 +257,7 @@ const std::vector<GameConfig> gameConfigs = {
     // Trails in the Sky 1st Chapter, Trails in the Sky 2nd Chapter
     {
         .exes = { "sora_1st.exe", "sora_2nd.exe" },
-        .defaults = { UseFsr2Dx11Inputs = true, DxgiSpoofing = false },
+        .defaults = { SettingUseFsr2Dx11Inputs = true, DxgiSpoofing = false },
     },
 
     // NINJA GAIDEN 4
@@ -467,14 +467,14 @@ const std::vector<GameConfig> gameConfigs = {
     // Requires Prey Luma Remastered mod for upscalers
     {
         .exes = { "prey.exe" },
-        .defaults = { DontUseNTShared = true, CreateHeaps = false, BuildPipelines = false, DxgiSpoofing = false },
+        .defaults = { SettingDontUseNTShared = true, CreateHeaps = false, BuildPipelines = false, DxgiSpoofing = false },
     },
 
     // Black Myth: Wukong
     // To enable DLSS-FG option
     {
         .ueExes = { "b1" },
-        .defaults = { SpoofRegistry = true },
+        .defaults = { SettingSpoofRegistry = true },
     },
 
     // Avowed
@@ -878,7 +878,7 @@ const std::vector<GameConfig> gameConfigs = {
     // World War Z
     {
         .exes = { "wwzretail.exe" },
-        .defaults = { UseFsr2VulkanInputs = true, OnNonNvidia(VulkanExtensionSpoofing = true), DxgiSpoofing = false },
+        .defaults = { SettingUseFsr2VulkanInputs = true, OnNonNvidia(VulkanExtensionSpoofing = true), DxgiSpoofing = false },
         .quirks = { ForceDepthD32S8 },
     },
 

@@ -421,7 +421,6 @@ static NVSDK_NGX_Result ShutdownDx12(ID3D12Device* requestedDevice)
         NVNGXProxy::SetDx12Inited(false);
     }
 
-    DLSSFeatureDx12::Shutdown(D3D12Device);
     D3D12Device = nullptr;
     State::Instance().nvngxDx12Inited = false;
     LOG_INFO("NGX D3D12 shutdown complete; NR GPU owners released");
