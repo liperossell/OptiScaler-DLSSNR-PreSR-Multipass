@@ -73,6 +73,10 @@ enum class Upscaler
     Reset
 };
 
+// Hudfix_Dx12.h has an unscoped CaptureInfo flag also named Upscaler. After that header is
+// included the flag hides this enum, so later headers keep the type through this alias.
+using OptiUpscaler = Upscaler;
+
 template <> struct EnumConfig<Upscaler>
 {
     static constexpr auto default_value = Upscaler::Reset;

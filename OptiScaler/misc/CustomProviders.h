@@ -256,7 +256,7 @@ inline CustomOptional<std::string, NoDefault>& NameSetting(API api)
                                 : cfg->CustomUpscaler;
 }
 
-inline CustomOptional<Upscaler, SoftDefault>& UpscalerSetting(API api)
+inline CustomOptional<OptiUpscaler, SoftDefault>& UpscalerSetting(API api)
 {
     auto cfg = Config::Instance();
     return api == API::DX11 ? cfg->Dx11Upscaler : api == API::Vulkan ? cfg->VulkanUpscaler : cfg->Dx12Upscaler;
@@ -264,11 +264,11 @@ inline CustomOptional<Upscaler, SoftDefault>& UpscalerSetting(API api)
 
 // Upscalers a custom name runs as on the API, the native one first. A DLSS runtime is one for the APIs it exports
 // CreateFeature for.
-inline std::vector<Upscaler> Upscalers(const std::string& name, API api)
+inline std::vector<OptiUpscaler> Upscalers(const std::string& name, API api)
 {
-    std::vector<Upscaler> upscalers;
+    std::vector<OptiUpscaler> upscalers;
 
-    auto add = [&](Upscaler upscaler, Kind kind, const char* requiredExport = nullptr)
+    auto add = [&](OptiUpscaler upscaler, Kind kind, const char* requiredExport = nullptr)
     {
         if (Has(name, kind) && (requiredExport == nullptr || HasExport(name, kind, requiredExport)))
             upscalers.push_back(upscaler);
@@ -280,32 +280,32 @@ inline std::vector<Upscaler> Upscalers(const std::string& name, API api)
 
     if (api == API::DX11)
     {
-        add(Upscaler::DLSS, Kind::Dlss, dx11Dlss);
-        add(Upscaler::FFX_on12, Kind::Ffx);
-        add(Upscaler::DLSS_on12, Kind::Dlss, dx12Dlss);
+        add(OptiUpscaler::DLSS, Kind::Dlss, dx11Dlss);
+        add(OptiUpscaler::FFX_on12, Kind::Ffx);
+        add(OptiUpscaler::DLSS_on12, Kind::Dlss, dx12Dlss);
     }
     else if (api == API::Vulkan)
     {
-        add(Upscaler::FFX, Kind::FfxVk);
-        add(Upscaler::FFX_on12, Kind::Ffx);
-        add(Upscaler::DLSS, Kind::Dlss, vkDlss);
+        add(OptiUpscaler::FFX, Kind::FfxVk);
+        add(OptiUpscaler::FFX_on12, Kind::Ffx);
+        add(OptiUpscaler::DLSS, Kind::Dlss, vkDlss);
     }
     else
     {
-        add(Upscaler::FFX, Kind::Ffx);
-        add(Upscaler::DLSS, Kind::Dlss, dx12Dlss);
+        add(OptiUpscaler::FFX, Kind::Ffx);
+        add(OptiUpscaler::DLSS, Kind::Dlss, dx12Dlss);
     }
 
     return upscalers;
 }
 
-inline bool Runs(const std::string& name, API api, Upscaler upscaler)
+inline bool Runs(const std::string& name, API api, OptiUpscaler upscaler)
 {
     return std::ranges::contains(Upscalers(name, api), upscaler);
 }
 
 // Custom name picked for the API when it runs as that upscaler, empty for the regular ones
-inline std::string Selected(API api, Upscaler upscaler)
+inline std::string Selected(API api, OptiUpscaler upscaler)
 {
     auto name = NameSetting(api).value_or("");
     return Runs(name, api, upscaler) ? name : "";
