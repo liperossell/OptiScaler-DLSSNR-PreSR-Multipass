@@ -10365,108 +10365,6 @@ void MenuCommon::RenderKeybindSettings(RenderMenuContext& ctx)
     }
 }
 
-static void RenderNrMenuGraphs(MenuCommon::RenderMenuContext& ctx)
-{
-    auto& state = ctx.state;
-    auto& currentFeature = ctx.currentFeature;
-    auto& frameTime = ctx.frameTime;
-    auto& frameRate = ctx.frameRate;
-
-    ImGui::Spacing();
-    ImGui::Separator();
-    ImGui::Spacing();
-
-    if (ImGui::BeginTable("plots", 2, ImGuiTableFlags_SizingStretchSame))
-    {
-        ImGui::TableNextColumn();
-        ImGui::Text("FrameTime");
-        auto ft = StrFmt("%7.2f ms / %6.1f fps", frameTime, frameRate);
-        ImGui::PlotLines(
-            ft.c_str(), [](void* rb, int idx) -> float
-            { return static_cast<RingBuffer<float, plotWidth>*>(rb)->At(idx); }, &gFrameTimes, plotWidth);
-
-        if (currentFeature != nullptr && !currentFeature->IsFrozen())
-        {
-            ImGui::TableNextColumn();
-            ImGui::Text("Upscaler");
-
-            ImGui::SameLine();
-            ImGui::TextDisabled("(?)");
-            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !state.detailedGpuTimes.empty())
-            {
-                ImGui::BeginTooltip();
-
-                ImGui::TextDisabled("Per shader breakdown:");
-                if (ImGui::BeginTable("ShaderTimes", 2, ImGuiTableFlags_SizingStretchProp))
-                {
-                    bool hasExtra = false;
-
-                    for (auto& [name, time, includedInUpscalerTime] : state.detailedGpuTimes)
-                    {
-                        if (!includedInUpscalerTime)
-                        {
-                            hasExtra = true;
-                            continue;
-                        }
-
-                        auto formattedTime = StrFmt("%7.2f ms", time);
-
-                        ImGui::TableNextColumn();
-                        ImGui::Text(name.c_str());
-
-                        ImGui::TableNextColumn();
-                        ImGui::Text(formattedTime.c_str());
-                    }
-
-                    std::optional<double> nrTime {};
-                    nrTime = DlssNr::LastGpuTime();
-                    if (hasExtra || nrTime.has_value())
-                    {
-                        ImGui::TableNextRow();
-                        ImGui::TableNextRow();
-                        ImGui::TableNextColumn();
-                        ImGui::TextDisabled("Extra shaders:");
-                        ImGui::TableNextColumn();
-                        ImGui::TextDisabled("");
-                        for (auto& [name, time, includedInUpscalerTime] : state.detailedGpuTimes)
-                        {
-                            if (includedInUpscalerTime)
-                                continue;
-
-                            auto formattedTime = StrFmt("%7.2f ms", time);
-
-                            ImGui::TableNextColumn();
-                            ImGui::Text(name.c_str());
-
-                            ImGui::TableNextColumn();
-                            ImGui::Text(formattedTime.c_str());
-                        }
-
-                        if (nrTime.has_value())
-                        {
-                            ImGui::TableNextColumn();
-                            ImGui::Text("Neural Rendering (elapsed)");
-                            ImGui::TableNextColumn();
-                            ImGui::Text(StrFmt("%.2f ms", nrTime.value()).c_str());
-                        }
-                    }
-
-                    ImGui::EndTable();
-                }
-
-                ImGui::EndTooltip();
-            }
-
-            auto ups = StrFmt("%7.2f ms", state.upscaleTimes.back());
-            ImGui::PlotLines(
-                ups.c_str(), [](void* rb, int idx) -> float
-                { return static_cast<RingBuffer<float, plotWidth>*>(rb)->At(idx); }, &gUpscalerTimes, plotWidth);
-        }
-
-        ImGui::EndTable();
-    }
-}
-
 void MenuCommon::RenderMenuScaleSettings(RenderMenuContext& ctx)
 {
     auto config = ctx.config;
@@ -10888,8 +10786,6 @@ const MenuCommon::MenuBox* MenuCommon::GetMenuBoxes(size_t& count)
         { "dlss_nr", "Upscaling", "Neural Rendering",
           [](RenderMenuContext& c)
           {
-              // The card shows the NR controls. The graph helper stays available for the old layout.
-              (void) &RenderNrMenuGraphs;
               RenderCard(c, [](RenderMenuContext& inner) { DlssNr::RenderMenu(inner.config, inner.menuResScale); });
           } },
         { "magnifier", "Upscaling", "Magnifier",

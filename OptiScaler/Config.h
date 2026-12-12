@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "SysUtils.h"
-#include "State.h"
 
 #include <optional>
 #include <filesystem>
@@ -159,6 +158,8 @@ template <class T, HasDefaultValue defaultState = WithDefault> class CustomOptio
             return other;
     }
 };
+
+#include "State.h"
 
 constexpr inline int UnboundKey = -1;
 constexpr uint32_t NV_PRESET_LATEST = 0x00FFFFFF;
