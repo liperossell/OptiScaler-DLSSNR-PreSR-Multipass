@@ -56,31 +56,35 @@ void tonvss(NvAPI_ShortString nvss, std::string str);
     if (std::string(it->func) == #method)                                                                              \
         return fakenvapi::idToFuncMapping.insert({ id, (void*) nvapi_calls::method }).first->second;
 
-static inline uint64_t get_timestamp()
-{
-    FILETIME fileTime;
-    GetSystemTimePreciseAsFileTime(&fileTime);
-
-    uint64_t time = (static_cast<uint64_t>(fileTime.dwHighDateTime) << 32) | fileTime.dwLowDateTime;
-
-    return time * 100;
-}
-
 // https://learn.microsoft.com/en-us/windows/win32/sync/using-waitable-timer-objects
+// The timer is per thread. A shared auto-reset timer wakes only one of the threads waiting on it and the others
+// block in the INFINITE wait forever, a second thread's SetWaitableTimerEx also moves the first one's due time.
+
 inline int timer_sleep(int64_t hundred_ns)
 {
-    static HANDLE timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    struct ThreadTimer
+    {
+        HANDLE handle = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+
+        ~ThreadTimer()
+        {
+            if (handle)
+                CloseHandle(handle);
+        }
+    };
+
+    static thread_local ThreadTimer timer;
     LARGE_INTEGER due_time;
 
     due_time.QuadPart = -hundred_ns;
 
-    if (!timer)
+    if (!timer.handle)
         return 1;
 
-    if (!SetWaitableTimerEx(timer, &due_time, 0, NULL, NULL, NULL, 0))
+    if (!SetWaitableTimerEx(timer.handle, &due_time, 0, NULL, NULL, NULL, 0))
         return 2;
 
-    if (WaitForSingleObject(timer, INFINITE) != WAIT_OBJECT_0)
+    if (WaitForSingleObject(timer.handle, INFINITE) != WAIT_OBJECT_0)
         return 3;
 
     return 0;
@@ -88,11 +92,11 @@ inline int timer_sleep(int64_t hundred_ns)
 
 inline int busywait_sleep(int64_t ns)
 {
-    auto current_time = get_timestamp();
+    auto current_time = Util::GetTimestamp();
     auto wait_until = current_time + ns;
     while (current_time < wait_until)
     {
-        current_time = get_timestamp();
+        current_time = Util::GetTimestamp();
     }
     return 0;
 }
@@ -103,13 +107,13 @@ inline int eepy(int64_t ns)
 
     int status;
 
-    auto current_time = get_timestamp();
+    auto current_time = Util::GetTimestamp();
     if (ns <= busywait_threshold)
         status = busywait_sleep(ns);
     else
         status = timer_sleep((ns - busywait_threshold) / 100);
 
-    if (int64_t sleep_deviation = ns - (get_timestamp() - current_time); sleep_deviation > 0 && !status)
+    if (int64_t sleep_deviation = ns - (Util::GetTimestamp() - current_time); sleep_deviation > 0 && !status)
         status = busywait_sleep(sleep_deviation);
 
     return status;

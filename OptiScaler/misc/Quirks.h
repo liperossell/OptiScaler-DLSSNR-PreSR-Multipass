@@ -66,6 +66,13 @@ enum class GameQuirk : uint64_t
     CreateSLOnThe2ndDevice,
     Kcd2DlssgHdr10,
     Kcd2NrBeforeFg,
+    XeFGCameraMotionFill,      // XeFG inputs: velocity has alpha 0 where only the camera moved (The Witcher 3)
+    DLSSGFrameLatencyWaitable, // Game waits on the frame latency waitable, SL must not consume it too
+    HideFsr4,            // FFX inputs: game's options menu breaks when every upscaler it knows is available (BeamNG)
+    ExtendedSearch,      // Extend the search when normal lookup fails (Phantom Blade Zero)
+    PadToMaxUpscaleSize, // FFX inputs: DLSS/XeSS stay at the max upscale size, padded inputs instead of a recreation
+                         // for every upscaleSize change (Split Fiction)
+    DeferStreamlineUntilRenderApi, // RDR2 creates D3D12 probe devices even when rendering with Vulkan
     // Don't forget to add the new entry to printQuirks
     _
 };
@@ -93,12 +100,24 @@ struct QuirkEntry
 static const QuirkEntry quirkTable[] = {
 
     // Native DLSSG requires HDR10; the game's HDR toggle otherwise restores scRGB.
-    QUIRK_ENTRY("kingdomcome.exe", GameQuirk::Kcd2DlssgHdr10, GameQuirk::Kcd2NrBeforeFg),
+    QUIRK_ENTRY("kingdomcome.exe", GameQuirk::Kcd2DlssgHdr10, GameQuirk::Kcd2NrBeforeFg,
+                GameQuirk::DLSSGFrameLatencyWaitable),
+
+    // BeamNG's options menu breaks when every upscaler it knows is available.
+    QUIRK_ENTRY("beamng.drive.x64.exe", GameQuirk::HideFsr4),
+
+    // Phantom Blade Zero: extend the search when the normal lookup fails.
+    QUIRK_ENTRY("pbz.exe", GameQuirk::ExtendedSearch),
+
+    // Split Fiction recreates DLSS/XeSS on every upscale-size change.
+    QUIRK_ENTRY("splitfiction.exe", GameQuirk::PadToMaxUpscaleSize),
 
     // Red Dead Redemption 2
     // Spoofing causes FSR2 inputs crash, DLSS inputs need OptiPatcher to avoid artifacts/crashes anyway
-    QUIRK_ENTRY("rdr2.exe", GameQuirk::DisableFSR3Inputs, GameQuirk::DisableDxgiSpoofing),
-    QUIRK_ENTRY("playrdr2.exe", GameQuirk::DisableFSR3Inputs, GameQuirk::DisableDxgiSpoofing),
+    QUIRK_ENTRY("rdr2.exe", GameQuirk::DisableFSR3Inputs, GameQuirk::DisableDxgiSpoofing,
+                GameQuirk::DeferStreamlineUntilRenderApi),
+    QUIRK_ENTRY("playrdr2.exe", GameQuirk::DisableFSR3Inputs, GameQuirk::DisableDxgiSpoofing,
+                GameQuirk::DeferStreamlineUntilRenderApi),
 
     // Red Dead Redemption
     // Preserving the FG swapchain causes crashes with DLSSG via SL
@@ -399,7 +418,8 @@ static const QuirkEntry quirkTable[] = {
     // SL spoof enough to unlock everything DLSS/No spoof needed for DLSS inputs,
     // WAR for our SL having to init on the real device that the game will actually be using
     // early in boot it creates a device that it later *needs* to properly destroy
-    QUIRK_ENTRY("witcher3.exe", GameQuirk::DisableDxgiSpoofing, GameQuirk::CreateSLOnThe2ndDevice),
+    QUIRK_ENTRY("witcher3.exe", GameQuirk::DisableDxgiSpoofing, GameQuirk::CreateSLOnThe2ndDevice,
+                GameQuirk::XeFGCameraMotionFill),
 
     // Hellblade: Senua's Sacrifice
     // No spoof needed for DLSS inputs, no UE barriers to fix crash on upscaler init
